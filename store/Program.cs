@@ -1,5 +1,5 @@
-using System.Net.Http.Json;
 using System.Text;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Http.HttpResults;
 
@@ -60,8 +60,10 @@ account.MapPost("/chat", async (ChatRequest request, IHttpClientFactory factory,
     try
     {
         var payload = new ChatRequest(request.Message.Trim(), history);
+        using var body = new StringContent(JsonSerializer.Serialize(payload, JsonSerializerOptions.Web),
+            Encoding.UTF8, "application/json");
         using var response = await factory.CreateClient("assistant")
-            .PostAsJsonAsync("/chat", payload, cancellationToken);
+            .PostAsync("/chat", body, cancellationToken);
 
         if (response.IsSuccessStatusCode)
         {
