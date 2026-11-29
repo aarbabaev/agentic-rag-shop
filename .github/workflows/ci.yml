@@ -2,7 +2,7 @@ name: Storefront and assistant checks
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/parcel-market-demo]
   pull_request:
   workflow_dispatch:
 
