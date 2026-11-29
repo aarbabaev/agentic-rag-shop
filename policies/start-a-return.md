@@ -1,8 +1,7 @@
 ---
 id: start-a-return
 title: Start a return or request an exchange
-tags: return, return steps, send back, drop off, label, package, packaging, exchange, замена, оформить, возврат, вернуть, отправить, упаковка, обмен
-summaryRu: Найди покупку в «Моих заказах», проверь срок и категорию товара, подготовь номер заказа и причину возврата. Для обмена на другой размер или вариант исходный товар должен подходить под условия возврата, а нужный вариант должен быть в наличии. Демо объясняет шаги оформления.
+tags: return, return steps, send back, drop off, label, package, packaging, exchange
 ---
 # Start a return or request an exchange
 

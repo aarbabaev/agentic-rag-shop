@@ -1,8 +1,7 @@
 ---
 id: return-policy
 title: Return eligibility and deadlines
-tags: return, policy, eligibility, deadline, days, window, exceptions, nonreturnable, returns, возврат, вернуть, условия, правила, срок, сроки, дней, товар, исключения
-summaryRu: Электронику, одежду и товары для дома можно вернуть до конца 30-го календарного дня после доставки по времени Дубая. Товар должен быть неиспользованным, в оригинальной упаковке со всеми комплектующими и ярлыками. Средства личной гигиены принимаются только с целой заводской пломбой, продукты питания и цифровые покупки исключены из обычного возврата.
+tags: return, policy, eligibility, deadline, days, window, exceptions, nonreturnable, returns
 ---
 # Return eligibility and deadlines
 
