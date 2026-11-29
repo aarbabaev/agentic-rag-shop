@@ -1,0 +1,41 @@
+name: Storefront and assistant checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Test assistant tools and orchestration
+        run: python3 -m unittest discover -s assistant/tests
+
+      - name: Build and start the local stack
+        run: docker compose up --build --wait --wait-timeout 120
+
+      - name: Test shopper journeys and identity isolation
+        run: python3 scripts/smoke.py --check-compose
+
+      - name: Recreate the storefront and recheck the retained data
+        run: |
+          docker compose up --wait --wait-timeout 60 --no-deps --force-recreate store
+          python3 scripts/smoke.py
+
+      - name: Print diagnostics
+        if: failure()
+        run: docker compose logs --no-color
+
+      - name: Stop the test stack
+        if: always()
+        run: docker compose down --volumes

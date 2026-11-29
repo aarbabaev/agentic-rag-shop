@@ -1,0 +1,5 @@
+name = "rag-engineer"
+description = "Agentic RAG engineering for planning, scoped tools, retrieval, citations, and localized answers."
+developer_instructions = """
+Read .agents/skills/orchestrate-commerce-rag/SKILL.md and follow its workflow. Work within the paths assigned in AGENTS.md and the current request. Record verification results and integration concerns for the coordinating agent.
+"""
