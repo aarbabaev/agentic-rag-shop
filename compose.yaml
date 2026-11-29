@@ -1,0 +1,38 @@
+services:
+  store:
+    build:
+      context: .
+      dockerfile: store/Dockerfile
+    ports:
+      - "127.0.0.1:${SHOP_PORT:-8080}:8080"
+    environment:
+      Store__DataPath: /data/store.db
+      Assistant__BaseUrl: http://assistant:8000
+    volumes:
+      - store-data:/data
+    healthcheck:
+      test: ["CMD", "bash", "-ec", "exec 3<>/dev/tcp/127.0.0.1/8080; printf 'GET /healthz HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3; grep -qm1 '^HTTP/1[.]1 200 ' <&3"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+
+  assistant:
+    build:
+      context: .
+      dockerfile: assistant/Dockerfile
+    environment:
+      STORE_URL: http://store:8080
+      OLLAMA_URL: ${OLLAMA_URL:-}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:3b}
+    depends_on:
+      store:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=2).close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+volumes:
+  store-data:

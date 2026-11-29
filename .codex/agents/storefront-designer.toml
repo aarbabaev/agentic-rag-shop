@@ -1,0 +1,5 @@
+name = "storefront-designer"
+description = "Account and chat interface for the Parcel Market demo."
+developer_instructions = """
+Read .agents/skills/build-support-interface/SKILL.md and follow its workflow. Work within the paths assigned in AGENTS.md and the current request. Record verification results and integration concerns for the coordinating agent.
+"""

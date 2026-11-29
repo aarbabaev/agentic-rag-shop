@@ -1,0 +1,12 @@
+services:
+  assistant:
+    environment:
+      OLLAMA_URL: http://ollama:11434
+
+  ollama:
+    image: ollama/ollama:0.13.5
+    volumes:
+      - model-data:/root/.ollama
+
+volumes:
+  model-data:

@@ -1,0 +1,12 @@
+.git
+.github
+.agents
+.env
+.env.*
+**/bin
+**/obj
+**/__pycache__
+.venv
+**/*.db
+**/*.db-shm
+**/*.db-wal

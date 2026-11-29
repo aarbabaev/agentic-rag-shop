@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123b35">
+  <title>Your orders | Parcel Market</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body id="top">
+  <svg class="symbol-sheet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-parcel" viewBox="0 0 24 24"><path d="m3 7 9-4 9 4v10l-9 4-9-4V7Z M3 7l9 4 9-4 M12 11v10 M7.5 5l9 4v3"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-up-right" viewBox="0 0 24 24"><path d="M6 18 18 6M8 6h10v10"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m8 10 4 4 4-4"/></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M11 3.5 12.7 9l5.8 2-5.8 2L11 18.5 9.2 13l-5.7-2 5.7-2L11 3.5ZM19 14.5v5m-2.5-2.5h5M18 3v4m-2-2h4"/></symbol>
+    <symbol id="i-truck" viewBox="0 0 24 24"><path d="M3 6h11v10H3zm11 4h4l3 3v3h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></symbol>
+    <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3 10h18m-14 4h3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m6 12 4 4 8-8"/></symbol>
+    <symbol id="i-reply" viewBox="0 0 24 24"><path d="m10 8-4 4 4 4m-4-4h10a4 4 0 0 1 4 4v2"/></symbol>
+    <symbol id="i-bubble" viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-8 8H5l1.2-3.6A8 8 0 1 1 20 11.5Z"/><path d="M9 11.5h6"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5m-5 5 5-5 5 5"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H6V3Zm7 0v5h4m-9 4h6m-6 4h6"/></symbol>
+    <symbol id="i-tools" viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h14"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#orders">Skip to orders</a>
+  <header class="header">
+    <nav class="navigation page-width" aria-label="Main navigation">
+      <a class="brand" href="#top">
+        <span class="brand-mark"><svg class="icon"><use href="#i-parcel"></use></svg></span>
+        <span>Parcel<span class="brand-secondary"> Market</span></span>
+      </a>
+      <div class="nav-links">
+        <a href="#orders" aria-current="page">Your orders</a>
+        <a href="#assistant">Get help</a>
+      </div>
+      <div class="profile">
+        <span class="avatar" aria-hidden="true">DS</span>
+        <span class="profile-name">Demo shopper</span>
+      </div>
+    </nav>
+  </header>
+
+  <main class="page-width content">
+    <div class="page-intro">
+      <p class="eyebrow">YOUR ACCOUNT</p>
+      <h1>Your orders</h1>
+      <p class="intro-copy">Track deliveries and review your past purchases.</p>
+    </div>
+
+    <div class="columns">
+      <section class="orders" id="orders" aria-labelledby="orders-heading">
+        <div class="section-heading">
+          <h2 id="orders-heading">Order history</h2>
+          <span id="orders-count" class="orders-count" aria-live="polite"></span>
+        </div>
+        <div class="filters" id="filters" aria-label="Filter orders">
+          <button type="button" aria-pressed="true" data-filter="all">All orders</button>
+          <button type="button" aria-pressed="false" data-filter="in_transit">In transit</button>
+          <button type="button" aria-pressed="false" data-filter="payment_failed">Payment issue</button>
+          <button type="button" aria-pressed="false" data-filter="delivered">Delivered</button>
+        </div>
+        <div class="orders-list" id="orders-list" aria-busy="true">
+          <p class="order-state" role="status">Loading orders…</p>
+        </div>
+      </section>
+
+      <section class="assistant" id="assistant" aria-labelledby="assistant-heading">
+        <header class="assistant-header">
+          <span class="assistant-mark"><svg class="icon"><use href="#i-sparkles"></use></svg></span>
+          <div class="assistant-title">
+            <h2 id="assistant-heading">Shopping assistant</h2>
+            <p>Order and returns support</p>
+          </div>
+          <span class="assistant-tag">AI</span>
+        </header>
+
+        <div class="chat" id="chat">
+          <div class="chat-greeting">
+            <p class="greeting-title">Hi! How can I help?</p>
+            <p>Ask me about a delivery, a payment issue, past purchases or the return policy.</p>
+          </div>
+          <div id="messages" role="log" aria-label="Chat messages" aria-live="polite"></div>
+          <div class="prompts" id="prompts" aria-label="Suggested questions">
+            <button type="button" data-prompt="When will my order arrive?"><svg class="icon"><use href="#i-truck"></use></svg> Track my delivery</button>
+            <button type="button" data-prompt="Which order had a payment issue?"><svg class="icon"><use href="#i-card"></use></svg> Check my payment</button>
+            <button type="button" data-prompt="What is your return policy?"><svg class="icon"><use href="#i-reply"></use></svg> Return policy</button>
+            <button type="button" data-prompt="What did I buy recently?"><svg class="icon"><use href="#i-parcel"></use></svg> Look up purchases</button>
+          </div>
+        </div>
+
+        <div class="composer">
+          <form id="chat-form">
+            <label class="sr-only" for="message">Message the shopping assistant</label>
+            <textarea id="message" name="message" placeholder="Ask about your orders…" maxlength="1600" rows="1" required></textarea>
+            <button type="submit" id="send" aria-label="Send message"><svg class="icon"><use href="#i-send"></use></svg></button>
+          </form>
+          <div class="chat-caption">
+            <span id="chat-mode" aria-live="polite"></span>
+            <button type="button" id="reset">Clear chat</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

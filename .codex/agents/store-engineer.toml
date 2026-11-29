@@ -1,0 +1,5 @@
+name = "store-engineer"
+description = "ASP.NET Core and SQLite integration with scoped order and payment reads."
+developer_instructions = """
+Read .agents/skills/guard-order-access/SKILL.md and follow its workflow. Work within the paths assigned in AGENTS.md and the current request. Record verification results and integration concerns for the coordinating agent.
+"""

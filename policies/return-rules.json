@@ -1,0 +1,12 @@
+{
+  "defaultWindowDays": 30,
+  "categoryWindowDays": {
+    "electronics": 30,
+    "apparel": 30,
+    "home": 30,
+    "personal_care": 30
+  },
+  "excludedCategories": ["digital", "grocery"],
+  "sealedCategories": ["personal_care"],
+  "issueReportWindowDays": 7
+}
