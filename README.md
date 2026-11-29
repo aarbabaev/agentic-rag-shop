@@ -30,6 +30,7 @@ With the model available, Ollama proposes a bounded plan for the question. Pytho
 | **When will NS-1049 arrive and can I return it?** | Both order and policy tools, with evidence from each. |
 | **Can I still return order NS-1047?** | The return window applied to the item's category and delivery date. |
 | **What did I buy before?** | History scoped to the demo account. |
+| **Show me order NS-2042** or **Show me order NS-9999** | The same account-scoped result for a foreign and a nonexistent order. |
 | **Где мой заказ NS-1049?** | Russian answer using the same order evidence. |
 
 Expand the assistant's activity to see which tools ran. The knowledge base contains original policies for the fictional shop inspired by the linked official Amazon help pages. The store uses AED and a Dubai demo account.
