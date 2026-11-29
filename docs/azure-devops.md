@@ -1,6 +1,6 @@
 # Deploy Parcel Market with Azure DevOps
 
-The Build pipeline tests the shop, pushes three Linux images to Azure Container Registry, and publishes a deployment artifact containing their digests. The Release pipeline deploys a selected build to the existing Web App and verifies the storefront and Ollama over HTTPS.
+The Build pipeline tests the shop, pushes three Linux images to Azure Container Registry, and publishes a deployment artifact containing their digests. The Release pipeline deploys a selected build to the Dev Web App and verifies the storefront and Ollama over HTTPS.
 
 ## Azure resources and access
 
@@ -16,11 +16,13 @@ References for [sidecar configuration](https://learn.microsoft.com/en-us/azure/a
 
 In the Azure DevOps project, go to **Pipelines → New pipeline → GitHub** and authorize the Parcel Market repository with the Azure Pipelines GitHub App. Choose **Existing Azure Pipelines YAML file**, select the branch containing this guide, then select [`/azure-pipelines/build.yml`](../azure-pipelines/build.yml). Save the pipeline as **Parcel Market Build**. Under pipeline variables, set `ACR_NAME` and run the pipeline.
 
-Build verifies the shop and RAG before pushing images. The `deployment` artifact contains `manifest.json` and `release.sh`. Each image is tagged with the build ID. The manifest identifies all three images by digest. The Ollama image contains the model files so it can serve requests after deployment without a separate model pull.
+Pushes to `main` and `feat/interview-demo` trigger Build when they change application code, tests, SQLite scripts, RAG policies, or the build and container configuration. Build verifies the shop and RAG before pushing images. The `deployment` artifact contains `manifest.json` and `release.sh`. Each image is tagged with the build ID. The manifest identifies all three images by digest. The Ollama image contains the model files so it can serve requests after deployment without a separate model pull.
 
 ## Connect the Release pipeline
 
-Create a second GitHub YAML pipeline named **Parcel Market Release**. Select [`/azure-pipelines/release.yml`](../azure-pipelines/release.yml) from the same branch. Set these variables on the Release pipeline.
+Under **Pipelines → Environments**, create `parcel-market-dev` with resource type **None**. Azure DevOps uses the environment to record deployment history. The release task finds the Web App using the configured resource group and app name.
+
+Create a second GitHub YAML pipeline named **Parcel Market Release**. Select [`/azure-pipelines/release.yml`](../azure-pipelines/release.yml) from the same branch. Set these variables for the Dev target.
 
 | Variable | Value |
 | --- | --- |
@@ -28,7 +30,7 @@ Create a second GitHub YAML pipeline named **Parcel Market Release**. Select [`/
 | `WEBAPP_NAME` | Web App resource name |
 | `ACR_NAME` | Same registry name used by Build |
 
-Set the default branch of both pipeline definitions to the branch containing their YAML. The `source` in Release must match the exact name **Parcel Market Build** in the same Azure DevOps project. When running Release, use the **Resources** picker to select a successful Build. The Release downloads that Build's artifact, deploys its images, and waits until the Web App serves that build ID, a live Ollama answer, and citations to both the order and policy.
+Set the default branch of both pipeline definitions to the branch containing their YAML. The `source` in Release must match the exact name **Parcel Market Build** in the same Azure DevOps project. Run Release manually and use the **Resources** picker to select a successful Build. The `Deploy_Dev` stage downloads that Build's artifact, deploys its images, and waits until the Web App serves that build ID, a live Ollama answer, and citations to both the order and policy.
 
 You can also use the artifact in **Pipelines → Releases**. Add the Build as the artifact source with source alias `_parcelBuild`. In an empty stage, add an **Azure CLI** task with Bash and the same service connection. Set the three Release variables above and use this script.
 

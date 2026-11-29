@@ -15,28 +15,37 @@ parameters:
 pool:
   vmImage: ubuntu-latest
 
-jobs:
-  - job: Deploy
-    displayName: Deploy the selected build to the Linux Web App
-    timeoutInMinutes: 25
-    steps:
-      - checkout: none
+stages:
+  - stage: Deploy_Dev
+    displayName: Deploy to Dev
+    jobs:
+      - deployment: DeployWebApp
+        displayName: Deploy the selected build to the Linux Web App
+        environment: parcel-market-dev
+        timeoutInMinutes: 25
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: none
 
-      - download: build
-        artifact: deployment
+                - download: none
 
-      - task: AzureCLI@2
-        displayName: Update Web App containers and verify the deployed app
-        inputs:
-          azureSubscription: ${{ parameters.azureServiceConnection }}
-          scriptType: bash
-          scriptLocation: inlineScript
-          inlineScript: |
-            set -euo pipefail
-            bash "$RELEASE_BUNDLE/release.sh" "$RELEASE_BUNDLE/manifest.json"
-        env:
-          RELEASE_BUNDLE: $(Pipeline.Workspace)/build/deployment
-          RESOURCE_GROUP: $(RESOURCE_GROUP)
-          WEBAPP_NAME: $(WEBAPP_NAME)
-          ACR_NAME: $(ACR_NAME)
-          EXPECTED_BUILD_ID: $(resources.pipeline.build.runID)
+                - download: build
+                  artifact: deployment
+
+                - task: AzureCLI@2
+                  displayName: Update Web App containers and verify the deployed app
+                  inputs:
+                    azureSubscription: ${{ parameters.azureServiceConnection }}
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      set -euo pipefail
+                      bash "$RELEASE_BUNDLE/release.sh" "$RELEASE_BUNDLE/manifest.json"
+                  env:
+                    RELEASE_BUNDLE: $(Pipeline.Workspace)/build/deployment
+                    RESOURCE_GROUP: $(RESOURCE_GROUP)
+                    WEBAPP_NAME: $(WEBAPP_NAME)
+                    ACR_NAME: $(ACR_NAME)
+                    EXPECTED_BUILD_ID: $(resources.pipeline.build.runID)

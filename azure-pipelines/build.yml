@@ -3,6 +3,18 @@ trigger:
     include:
       - main
       - feat/interview-demo
+  paths:
+    include:
+      - store/**
+      - assistant/**
+      - db/**
+      - policies/**
+      - scripts/**
+      - deploy/azure/**
+      - compose.yaml
+      - compose.ai.yaml
+      - .dockerignore
+      - azure-pipelines/build.yml
 
 pr: none
 
