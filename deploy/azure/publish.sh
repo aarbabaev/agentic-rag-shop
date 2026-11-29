@@ -5,6 +5,7 @@ set -euo pipefail
 : "${RELEASE_BUILD_ID:?Azure Pipelines must supply the build ID}"
 : "${RELEASE_COMMIT:?Azure Pipelines must supply the source revision}"
 : "${ARTIFACT_DIR:?Set the build artifact output directory}"
+: "${COMPOSE_PROJECT_NAME:?Set the Compose project name used to tag the built images}"
 [[ "$ACR_NAME" =~ ^[a-zA-Z0-9]{5,50}$ && "$RELEASE_BUILD_ID" =~ ^[0-9]+$ && "$RELEASE_COMMIT" =~ ^[a-f0-9]{40}$ ]]
 
 registry=$(az acr show --name "$ACR_NAME" --query loginServer --output tsv)
@@ -12,11 +13,10 @@ test -n "$registry"
 az acr login --name "$ACR_NAME" --output none
 
 publish_image() {
-    local service=$1 dockerfile=$2 repository image reference
-    shift 2
+    local service=$1 repository image reference
     repository="$registry/parcel-market/$service"
     image="$repository:$RELEASE_BUILD_ID"
-    docker build --platform linux/amd64 --file "$dockerfile" --tag "$image" "$@" . >&2
+    docker tag "${COMPOSE_PROJECT_NAME}-$service" "$image" >&2
     docker push "$image" >&2
     reference=$(docker image inspect "$image" --format '{{range .RepoDigests}}{{println .}}{{end}}' |
         awk -v prefix="$repository@" 'index($0, prefix) == 1 { print; exit }')
@@ -27,9 +27,9 @@ publish_image() {
     printf '%s\n' "$reference"
 }
 
-store=$(publish_image store store/Dockerfile --build-arg "PARCEL_MARKET_BUILD_ID=$RELEASE_BUILD_ID")
-assistant=$(publish_image assistant assistant/Dockerfile)
-ollama=$(publish_image ollama deploy/azure/ollama.Dockerfile)
+store=$(publish_image store)
+assistant=$(publish_image assistant)
+ollama=$(publish_image ollama)
 
 mkdir -p "$ARTIFACT_DIR"
 jq -n --arg buildId "$RELEASE_BUILD_ID" --arg commit "$RELEASE_COMMIT" \

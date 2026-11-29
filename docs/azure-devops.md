@@ -16,7 +16,11 @@ References for [sidecar configuration](https://learn.microsoft.com/en-us/azure/a
 
 In the Azure DevOps project, go to **Pipelines → New pipeline → GitHub** and authorize the Parcel Market repository with the Azure Pipelines GitHub App. Choose **Existing Azure Pipelines YAML file**, select the branch containing this guide, then select [`/azure-pipelines/build.yml`](../azure-pipelines/build.yml). Save the pipeline as **Parcel Market Build**. Under pipeline variables, set `ACR_NAME` and run the pipeline.
 
-Pushes to `main` and `feat/interview-demo` trigger Build when they change application code, tests, SQLite scripts, RAG policies, or the build and container configuration. Build verifies the shop and RAG before pushing images. The `deployment` artifact contains `manifest.json` and `release.sh`. Each image is tagged with the build ID. The manifest identifies all three images by digest. The Ollama image contains the model files so it can serve requests after deployment without a separate model pull.
+Pushes to `main` and `feat/interview-demo` trigger Build when they change application code, tests, SQLite scripts, RAG policies, or the build and container configuration. The Microsoft-hosted `ubuntu-latest` agent builds all three images. It runs the storefront and RAG checks against the .NET and Python images before pushing those same images and the Ollama image.
+
+To verify the build before setting up ACR, save the pipeline and uncheck **Publish images to Azure Container Registry** when starting a manual run. If validation requires the service connection while saving, select **Save without validating** first. The manual run still builds and tests on the Microsoft-hosted agent. Select a build with an ACR publishing step and a `deployment` artifact when running Release.
+
+The `deployment` artifact contains `manifest.json` and `release.sh`. Each published image is tagged with the build ID. The manifest identifies all three images by digest. The Ollama image contains the model files so it can serve requests after deployment without a separate model pull.
 
 ## Connect the Release pipeline
 
