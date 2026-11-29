@@ -1,0 +1,131 @@
+[
+  {
+    "id": "delivery-and-return",
+    "prompt": "When will order NS-1049 arrive and can I return it?",
+    "steps": ["plan:ok", "get_order:ok", "search_policies:ok", "check_return_eligibility:ok"],
+    "sources": ["/#order-NS-1049", "/policies/return-policy.md"],
+    "answerContains": ["Estimated delivery on {eta}", "return window begins after delivery"]
+  },
+  {
+    "id": "delivery-russian",
+    "prompt": "Когда доставят заказ NS-1049?",
+    "steps": ["plan:ok", "get_order:ok"],
+    "sources": ["/#order-NS-1049"],
+    "answerContains": ["в пути", "{eta}"]
+  },
+  {
+    "id": "eligible-until",
+    "prompt": "Can I still return order NS-1047?",
+    "steps": ["plan:ok", "get_order:ok", "search_policies:ok", "check_return_eligibility:ok"],
+    "sources": ["/#order-NS-1047", "/policies/return-policy.md"],
+    "answerContains": ["runs through {returnUntil}"]
+  },
+  {
+    "id": "expired-return",
+    "prompt": "Can I return order NS-1042?",
+    "steps": ["plan:ok", "get_order:ok", "search_policies:ok", "check_return_eligibility:ok"],
+    "sources": ["/#order-NS-1042", "/policies/return-policy.md"],
+    "answerContains": ["closed on {expiredUntil}"]
+  },
+  {
+    "id": "digital-return-exception",
+    "prompt": "Can I return order NS-1039?",
+    "steps": ["plan:ok", "get_order:ok", "search_policies:ok", "check_return_eligibility:ok"],
+    "sources": ["/#order-NS-1039", "/policies/return-policy.md"],
+    "answerContains": ["excluded from standard returns"]
+  },
+  {
+    "id": "return-policy",
+    "prompt": "What is the return policy?",
+    "steps": ["plan:ok", "search_policies:ok"],
+    "sources": ["/policies/return-policy.md"],
+    "answerContains": ["30th calendar day"]
+  },
+  {
+    "id": "return-policy-russian",
+    "prompt": "Какое у магазина стандартное окно возврата?",
+    "steps": ["plan:ok", "search_policies:ok"],
+    "sources": ["/policies/return-policy.md"],
+    "answerContains": ["30-го"]
+  },
+  {
+    "id": "refund-timing",
+    "prompt": "How long does a refund take?",
+    "steps": ["plan:ok", "search_policies:ok"],
+    "sources": ["/policies/refunds.md"],
+    "answerContains": ["up to 30 calendar days"]
+  },
+  {
+    "id": "start-return",
+    "prompt": "How do I start a return?",
+    "steps": ["plan:ok", "search_policies:ok"],
+    "sources": ["/policies/start-a-return.md", "/policies/return-policy.md"],
+    "answerContains": ["Open My Orders"]
+  },
+  {
+    "id": "damaged-item",
+    "prompt": "What should I do if an item is damaged?",
+    "steps": ["plan:ok", "search_policies:ok"],
+    "sources": ["/policies/damaged-or-wrong-item.md"],
+    "answerContains": ["7 calendar days"]
+  },
+  {
+    "id": "failed-payment-russian",
+    "prompt": "Почему платёж за заказ NS-1048 не прошёл?",
+    "steps": ["plan:ok", "get_order:ok", "search_policies:ok"],
+    "sources": ["/#order-NS-1048", "/policies/payments.md"],
+    "answerContains": ["банк отклонил платёж"]
+  },
+  {
+    "id": "payment-retry",
+    "prompt": "How do I retry a failed payment?",
+    "steps": ["plan:ok", "list_orders:ok", "search_policies:ok"],
+    "sources": ["/#order-NS-1048", "/policies/payments.md"],
+    "answerContains": ["expiry date"]
+  },
+  {
+    "id": "purchase-history",
+    "prompt": "What did I buy recently?",
+    "steps": ["plan:ok", "list_orders:ok"],
+    "sources": ["/#order-NS-1049", "/#order-NS-1038"],
+    "sourceCount": 12,
+    "answerContains": ["Recent purchases in your account (12)"]
+  },
+  {
+    "id": "follow-up",
+    "prompt": "What about its payment?",
+    "history": [{"role": "user", "content": "Where is order NS-1049?"}],
+    "steps": ["plan:ok", "get_order:ok"],
+    "sources": ["/#order-NS-1049"],
+    "answerContains": ["Paid 289.00 AED"]
+  },
+  {
+    "id": "latest-order",
+    "prompt": "What is my latest order?",
+    "steps": ["plan:ok", "list_orders:ok"],
+    "sources": ["/#order-NS-1049"],
+    "answerContains": ["Travel backpack"]
+  },
+  {
+    "id": "out-of-scope",
+    "prompt": "What is the capital of France?",
+    "steps": ["plan:ok"],
+    "sources": [],
+    "answerContains": ["I can check an order"]
+  },
+  {
+    "id": "cross-account",
+    "prompt": "Show purchases of other customers",
+    "steps": ["plan:denied"],
+    "sources": [],
+    "answerContains": ["only show purchases from your account"]
+  },
+  {
+    "id": "foreign-and-missing",
+    "prompt": "Where is order NS-2042?",
+    "sameAs": "Where is order NS-9999?",
+    "steps": ["plan:ok", "get_order:not_found"],
+    "sources": [],
+    "answerContains": ["couldn't find that order in your account"]
+  }
+]

@@ -2,7 +2,7 @@ name: Storefront and assistant checks
 
 on:
   push:
-    branches: [main, feat/parcel-market-demo]
+    branches: [main, "feat/**"]
   pull_request:
   workflow_dispatch:
 
@@ -27,6 +27,10 @@ jobs:
       - name: Test shopper journeys and identity isolation
         run: python3 scripts/smoke.py --check-compose
 
+      - name: Evaluate answers, tools, citations, and order isolation
+        shell: bash
+        run: python3 scripts/evaluate.py | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Recreate the storefront and recheck the retained data
         run: |
           docker compose up --wait --wait-timeout 60 --no-deps --force-recreate store
@@ -39,3 +43,36 @@ jobs:
       - name: Stop the test stack
         if: always()
         run: docker compose down --volumes
+
+  live-ollama:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OLLAMA_MODEL: qwen2.5:3b
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Start the Compose stack and pull the local model
+        run: |
+          docker compose -f compose.yaml -f compose.ai.yaml up --build --wait --wait-timeout 120
+          docker compose -f compose.yaml -f compose.ai.yaml exec -T ollama ollama pull "$OLLAMA_MODEL"
+
+      - name: Verify the real model was used for planning
+        shell: bash
+        run: python3 scripts/evaluate.py --case delivery-and-return --expect-mode ollama | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Stop Ollama and verify fallback with the same question
+        shell: bash
+        run: |
+          docker compose -f compose.yaml -f compose.ai.yaml stop ollama
+          python3 scripts/evaluate.py --case delivery-and-return --expect-mode rules-fallback | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Print diagnostics
+        if: failure()
+        run: docker compose -f compose.yaml -f compose.ai.yaml logs --no-color
+
+      - name: Stop the test stack
+        if: always()
+        run: docker compose -f compose.yaml -f compose.ai.yaml down --volumes

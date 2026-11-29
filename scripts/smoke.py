@@ -29,7 +29,7 @@ def expect(condition, message):
         raise AssertionError(message)
 
 
-def request(base_url, path, payload=None, headers=None):
+def request(base_url, path, payload=None, headers=None, timeout=30):
     request_headers = dict(headers or {})
     request_body = None
     if payload is not None:
@@ -38,7 +38,7 @@ def request(base_url, path, payload=None, headers=None):
 
     http_request = Request(base_url + path, data=request_body, headers=request_headers)
     try:
-        response = urlopen(http_request, timeout=30)
+        response = urlopen(http_request, timeout=timeout)
     except HTTPError as error:
         response = error
 
@@ -50,8 +50,8 @@ def request(base_url, path, payload=None, headers=None):
         return response.code, body
 
 
-def get_chat(base_url, message, **extra_payload):
-    status, reply = request(base_url, "/api/chat", {"message": message, **extra_payload})
+def get_chat(base_url, message, *, timeout=30, **extra_payload):
+    status, reply = request(base_url, "/api/chat", {"message": message, **extra_payload}, timeout=timeout)
     expect(status == 200 and isinstance(reply, dict), f"Expected a chat response, received HTTP {status}")
     expect(isinstance(reply.get("answer"), str) and reply["answer"].strip(), "Chat answer is empty")
     expect(isinstance(reply.get("citations"), list), "Chat citations are missing")
@@ -215,7 +215,7 @@ def verify_assistant(base_url, shipment, payment):
 
     foreign = get_chat(base_url, f"Where is order {OTHER_ORDER}?")
     missing = get_chat(base_url, f"Where is order {MISSING_ORDER}?")
-    expect(foreign["answer"] == missing["answer"], "Chat distinguishes a foreign order from a missing order")
+    expect(foreign == missing, "Chat distinguishes a foreign order from a missing order")
     expect(not foreign["citations"] and not missing["citations"], "Chat cited an unavailable order")
     check_no_private_fixture(foreign)
 

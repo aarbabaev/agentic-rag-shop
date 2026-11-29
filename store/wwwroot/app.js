@@ -6,6 +6,7 @@ const filters = document.getElementById("filters");
 const chat = document.getElementById("chat");
 const messages = document.getElementById("messages");
 const prompts = document.getElementById("prompts");
+const demoScenarios = document.getElementById("demo-scenarios");
 const initialPrompts = Array.from(prompts.children);
 const form = document.getElementById("chat-form");
 const input = document.getElementById("message");
@@ -23,6 +24,26 @@ const statuses = {
   in_transit: { title: "In transit", icon: "truck" },
   payment_failed: { title: "Payment failed", icon: "card" },
   delivered: { title: "Delivered", icon: "check" },
+};
+
+const plannerLabels = {
+  ollama: "Ollama",
+  "local-rules": "Built-in rules",
+  "rules-fallback": "Rules fallback",
+};
+const toolLabels = {
+  plan: "Plan the request",
+  get_order: "Read the order",
+  list_orders: "Read purchase history",
+  search_policies: "Search the policies",
+  check_return_eligibility: "Calculate return eligibility",
+};
+const toolStatuses = {
+  ok: "Completed",
+  not_found: "No match",
+  unavailable: "Unavailable",
+  fallback: "Fallback",
+  denied: "Access denied",
 };
 
 let orders = [];
@@ -233,15 +254,22 @@ function renderSources(citations) {
   return list;
 }
 
-function renderTrace(trace) {
+function renderTrace(trace, mode, open) {
   const details = element("details", "trace");
+  details.open = open;
   const summary = element("summary");
-  summary.append(icon("tools"), "Tools used");
+  const suffix = trace.length === 1 ? "step" : "steps";
+  summary.append(icon("tools"), (plannerLabels[mode] ?? "Assistant") + " · " + trace.length + " " + suffix);
   const steps = element("ol");
   for (const step of trace) {
     const item = element("li");
-    item.append(element("code", null, step.tool), " · " + step.status);
-    if (step.detail) item.append(element("span", null, step.detail));
+    const title = step.tool === "plan" && step.status === "fallback"
+      ? "Try Ollama" : toolLabels[step.tool] ?? step.tool;
+    const heading = element("div", "trace-heading");
+    heading.append(element("strong", null, title), element("span", "trace-status", toolStatuses[step.status] ?? step.status));
+    if (Number.isFinite(step.durationMs)) heading.append(element("span", "trace-time", step.durationMs + " ms"));
+    item.append(heading);
+    if (step.detail) item.append(element("div", "trace-detail", step.detail));
     steps.append(item);
   }
   details.append(summary, steps);
@@ -274,7 +302,7 @@ function setPending(value) {
   pending = value;
   sendButton.disabled = value;
   resetButton.disabled = value;
-  for (const button of prompts.querySelectorAll("button")) button.disabled = value;
+  for (const button of document.querySelectorAll("#prompts button, #demo-scenarios button")) button.disabled = value;
 }
 
 function moveChatToLatest() {
@@ -286,7 +314,7 @@ function resizeInput() {
   input.style.height = Math.min(input.scrollHeight, 110) + "px";
 }
 
-async function askAssistant(text) {
+async function askAssistant(text, { demo = false } = {}) {
   const message = text.trim();
   if (!message || pending) return;
   addMessage(message, "user");
@@ -297,7 +325,7 @@ async function askAssistant(text) {
     const response = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message, history: history.slice(-8) }),
+      body: JSON.stringify({ message, history: demo ? [] : history }),
       signal: AbortSignal.timeout(80000),
     });
     if (!response.ok) throw Error("Chat request failed");
@@ -307,9 +335,10 @@ async function askAssistant(text) {
     waiting.remove();
     const bubble = addMessage(result.answer, "assistant");
     if (result.citations?.length) bubble.append(renderSources(result.citations));
-    if (result.trace?.length) bubble.append(renderTrace(result.trace));
-    modeLabel.textContent = result.mode === "ollama" ? "Local model" : "Local demo mode";
+    if (result.trace?.length) bubble.append(renderTrace(result.trace, result.mode, demo));
+    modeLabel.textContent = plannerLabels[result.mode] ?? "Assistant";
     updateSuggestions(result.suggestions);
+    if (demo) history = [];
     history.push(
       { role: "user", content: message },
       { role: "assistant", content: result.answer.slice(0, 1600) },
@@ -349,6 +378,10 @@ input.addEventListener("keydown", event => {
 prompts.addEventListener("click", event => {
   const question = event.target.closest("button[data-prompt]")?.dataset.prompt;
   if (question) askAssistant(question);
+});
+demoScenarios.addEventListener("click", event => {
+  const question = event.target.closest("button[data-demo]")?.dataset.demo;
+  if (question) askAssistant(question, { demo: true });
 });
 resetButton.addEventListener("click", () => {
   history = [];

@@ -152,6 +152,8 @@ def expand_query(query, document):
         terms = "parcel shows delivered missing usual delivery spot accepted delivery photo scan"
     elif document == "refunds" and matches(r"bank|credit card|debit card|issued already|после возврата|банк|карт"):
         terms = "when funds appear issued credit debit card bank business days"
+    elif document == "refunds" and matches(r"how long|timing|time frame|when|сколько|как долго|когда|срок"):
+        terms = "when a refund is issued approved receiving inspecting up to 30 calendar days transit inspection issuance"
     else:
         terms = ""
     return f"{query} {terms}"

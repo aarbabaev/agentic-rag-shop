@@ -108,6 +108,7 @@ class AgentTests(unittest.TestCase):
         self.assertIn("2026-12-20", response["answer"])
         self.assertEqual({"/#order-NS-1047", "/policies/return-policy.md"}, {item["url"] for item in response["citations"]})
         self.assertEqual(["plan", "get_order", "search_policies", "check_return_eligibility"], [item["tool"] for item in response["trace"]])
+        self.assertTrue(all(step["durationMs"] >= 0 for step in response["trace"]))
 
     def test_policies_take_order_category_into_account(self):
         response = self.ask("Can I return NS-1046?")
@@ -179,7 +180,7 @@ class AgentTests(unittest.TestCase):
         selection = {"orderAction": "list", "policyTopics": [], "shopperId": "other-user"}
         with patch("planner.read_json", return_value={"message": {"content": json.dumps(selection)}}):
             response = self.ask("Show order NS-2042")
-        self.assertEqual("local-rules", response["mode"])
+        self.assertEqual("rules-fallback", response["mode"])
         self.assertEqual("fallback", response["trace"][0]["status"])
         self.assertEqual(0, self.orders.list_calls)
 

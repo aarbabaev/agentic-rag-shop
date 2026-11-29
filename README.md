@@ -23,6 +23,8 @@ With the model available, Ollama proposes a bounded plan for the question. Pytho
 
 ## Demo walkthrough
 
+The **Interview demo** buttons run repeatable scenarios in the chat and expand the tool trace. Follow the [three-minute interview walkthrough](docs/interview-demo.md) for the live Ollama, isolation, and fallback demonstrations.
+
 | Ask in the chat | What to look for |
 | --- | --- |
 | **Where is order NS-1049?** | Live order status and estimated arrival from SQLite. |
@@ -40,9 +42,12 @@ Expand the assistant's activity to see which tools ran. The knowledge base conta
 ```bash
 python -m unittest discover -s assistant/tests
 python scripts/smoke.py --check-compose
+python scripts/evaluate.py
 ```
 
 The smoke test checks delivery, payment, return citations, and account isolation against the running Compose stack. It uses fictional orders and transactions for two extra shoppers to verify that a foreign order and an unknown order receive the same response.
+
+The evaluation runs 18 English and Russian scenarios through the storefront. It checks the tools, citations, dates, and data isolation and reports case duration percentiles. GitHub Actions also runs the same delivery-and-return scenario with the real Ollama model and then with Ollama stopped.
 
 ## Shut down
 

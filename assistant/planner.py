@@ -126,7 +126,7 @@ class OllamaPlanner:
                 {"role": "user", "content": json.dumps(planning_context, ensure_ascii=False)},
             ],
         }).encode(), headers={"Content-Type": "application/json"})
-        outer = read_json(self.url, timeout=12, request=request)
+        outer = read_json(self.url, timeout=45, request=request)
         selection = json.loads(outer["message"]["content"])
         if not isinstance(selection, dict) or selection.keys() != {"orderAction", "policyTopics"}:
             raise ValueError("The planner returned fields outside the schema")
