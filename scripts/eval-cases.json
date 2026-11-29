@@ -11,7 +11,7 @@
     "prompt": "Когда доставят заказ NS-1049?",
     "steps": ["plan:ok", "get_order:ok"],
     "sources": ["/#order-NS-1049"],
-    "answerContains": ["в пути", "{eta}"]
+    "answerContains": ["in transit", "{eta}"]
   },
   {
     "id": "eligible-until",
@@ -46,7 +46,7 @@
     "prompt": "Какое у магазина стандартное окно возврата?",
     "steps": ["plan:ok", "search_policies:ok"],
     "sources": ["/policies/return-policy.md"],
-    "answerContains": ["30-го"]
+    "answerContains": ["30th calendar day"]
   },
   {
     "id": "refund-timing",
@@ -74,7 +74,7 @@
     "prompt": "Почему платёж за заказ NS-1048 не прошёл?",
     "steps": ["plan:ok", "get_order:ok", "search_policies:ok"],
     "sources": ["/#order-NS-1048", "/policies/payments.md"],
-    "answerContains": ["банк отклонил платёж"]
+    "answerContains": ["card declined by your bank"]
   },
   {
     "id": "payment-retry",

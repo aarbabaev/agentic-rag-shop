@@ -1,8 +1,7 @@
 ---
 id: deliveries
 title: Delivery tracking and delays
-tags: delivery, shipping, tracking, courier, eta, late, missing, arrived, in transit, package, parcel, доставка, доставят, придет, придёт, едет, посылка, отслеживание, где заказ, в пути, задержка
-summaryRu: Для заказа в пути смотри ожидаемую дату доставки в «Моих заказах». При задержке проверь статус и сообщения курьера, затем обратись в поддержку, если через 48 часов после ожидаемой даты обновлений всё ещё нет. Если заказ отмечен доставленным, проверь адрес, привычное место доставки и ресепшен.
+tags: delivery, shipping, tracking, courier, eta, late, missing, arrived, in transit, package, parcel
 ---
 # Delivery tracking and delays
 

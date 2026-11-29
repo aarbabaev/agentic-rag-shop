@@ -1,8 +1,7 @@
 ---
 id: damaged-or-wrong-item
 title: Damaged, defective, or wrong item
-tags: damage, damaged, defective, broken, wrong item, unusable, replacement, report, photo, evidence, брак, дефект, поврежден, сломан, работает, чужой, другой товар, не тот, замена, фото
-summaryRu: Если товар пришёл повреждённым, неисправным или оказался другим, в демо действует срок обращения в поддержку 7 календарных дней после доставки. Сохрани товар и упаковку, подготовь номер заказа и описание проблемы. Поддержка может предложить замену при наличии товара или возврат денег после рассмотрения.
+tags: damage, damaged, defective, broken, wrong item, unusable, replacement, report, photo, evidence
 ---
 # Damaged, defective, or wrong item
 

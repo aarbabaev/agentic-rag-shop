@@ -1,8 +1,7 @@
 ---
 id: payments
 title: Failed payments and card holds
-tags: payment, declined, failed, declined card, charge, captured, authorization, hold, retry, оплата, платеж, платёж, отклонен, отклонён, прошла, списание, транзакция, банк, карта, повторить
-summaryRu: Если платёж не прошёл, в заказе нет подтверждённого списания, и отправка ещё не началась. Проверь срок действия карты, платёжные данные, баланс и ограничения на онлайн-покупки. Банк сможет объяснить причину отказа и отличить временную блокировку средств от фактического списания.
+tags: payment, declined, failed, declined card, charge, captured, authorization, hold, retry
 ---
 # Failed payments and card holds
 

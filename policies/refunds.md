@@ -1,8 +1,7 @@
 ---
 id: refunds
 title: Refund methods and timing
-tags: refund, reimbursement, money back, card, issued, payment method, delay, processing, business days, деньги, возмещение, возврат денег, вернут, зачисление, банк, карта, сколько ждать
-summaryRu: Доставка возвращённого товара, проверка и отправка денег на исходный способ оплаты занимают до 30 календарных дней. После отправки банк обычно зачисляет деньги на кредитную карту за 3–5 рабочих дней, на дебетовую — за срок до 10 рабочих дней. Если оплата не прошла, сначала уточни у банка, было ли списание или временная блокировка средств.
+tags: refund, reimbursement, money back, card, issued, payment method, delay, processing, business days
 ---
 # Refund methods and timing
 

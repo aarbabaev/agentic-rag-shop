@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import re
 import sqlite3
 import subprocess
 import sys
@@ -57,6 +58,7 @@ def get_chat(base_url, message, *, timeout=30, **extra_payload):
     expect(isinstance(reply.get("citations"), list), "Chat citations are missing")
     expect(isinstance(reply.get("trace"), list), "Chat trace is missing")
     expect(isinstance(reply.get("suggestions"), list), "Chat suggestions are missing")
+    expect(not re.search(r"[\u0400-\u052f]", json.dumps(reply, ensure_ascii=False)), "Chat response must be in English")
     return reply
 
 
@@ -177,8 +179,8 @@ def verify_assistant(base_url, shipment, payment):
     expect(f"/#order-{FAILED_PAYMENT_ORDER}" in citation_urls(payment_answer), "Payment answer lacks an order citation")
     expect(
         payment["product"].casefold() in payment_answer["answer"].casefold()
-        and any("а" <= letter <= "я" for letter in payment_answer["answer"].lower()),
-        "Payment answer did not identify the failed purchase in Russian",
+        and payment["payment"]["failureReason"].casefold() in payment_answer["answer"].casefold(),
+        "A Russian question did not receive the correct payment explanation in English",
     )
 
     long_history = [{"role": "user", "content": "А" * 1_200} for _ in range(8)]

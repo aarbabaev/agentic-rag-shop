@@ -42,4 +42,4 @@ docker compose up --build --wait
 python scripts/evaluate.py --report rag-eval.json
 ```
 
-The evaluator exercises the store's API using 18 checks. The GitHub Actions summary reports the pass rate and p50/p95 durations for that run. The foreign-and-missing case compares the full public responses, and traces omit per-step timings when an exact order lookup is unavailable to the shopper.
+The evaluator exercises the store's API using 18 checks. It understands English and Russian questions and replies in English. The GitHub Actions summary reports the pass rate and p50/p95 durations for that run. The foreign-and-missing case compares the full public responses, and traces omit per-step timings when an exact order lookup is unavailable to the shopper.

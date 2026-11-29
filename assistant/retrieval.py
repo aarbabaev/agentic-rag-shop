@@ -56,7 +56,6 @@ class Passage:
     title: str
     section: str
     text: str
-    summary_russian: str
 
     @property
     def citation(self):
@@ -64,7 +63,7 @@ class Passage:
 
 
 class PolicyIndex:
-    """Build a small lexical index over document sections and bilingual metadata."""
+    """Build a small lexical index over English policy sections and metadata."""
 
     def __init__(self, directory):
         directory = Path(directory)
@@ -90,7 +89,6 @@ class PolicyIndex:
             return
         title = fields.get("title", path.stem).strip().strip('"')
         tags = fields.get("tags", "")
-        summary_russian = fields.get("summaryRu", "").strip().strip('"')
         sections = re.split(r"(?m)^## (.+)\n", body)
         for section, content in zip(sections[1::2], sections[2::2]):
             if section.casefold() in {"sources", "source", "references", "source notes", "amazon reference", "policy background"}:
@@ -98,7 +96,7 @@ class PolicyIndex:
             if not content.strip():
                 continue
             terms = Counter(tokens(f"{title} {section} {section} {tags} {content}"))
-            self.passages.append(Passage(path.stem, title, section, content.strip(), summary_russian))
+            self.passages.append(Passage(path.stem, title, section, content.strip()))
             self.terms.append(terms)
             self.document_frequency.update(terms.keys())
 

@@ -63,20 +63,27 @@ class AgentTests(unittest.TestCase):
     def ask(self, message, history=()):
         return self.agent.answer(message, history)
 
+    def test_policy_documents_do_not_contain_cyrillic(self):
+        for path in sorted((ASSISTANT_ROOT.parent / "policies").rglob("*")):
+            if path.is_file():
+                with self.subTest(document=path.name):
+                    self.assertNotRegex(path.read_text(encoding="utf-8"), r"[\u0400-\u052f]")
+
     def test_delivery_detail(self):
         response = self.ask("Where is order NS-1049?")
         self.assertIn("2026-11-30", response["answer"])
         self.assertIn("in transit", response["answer"])
         self.assertEqual("/#order-NS-1049", response["citations"][0]["url"])
 
-    def test_failed_payment_in_russian(self):
+    def test_failed_payment_from_russian_question(self):
         response = self.ask("Почему оплата не прошла?")
-        self.assertIn("Банк отклонил платёж", response["answer"])
+        self.assertIn("Card declined by your bank", response["answer"])
+        self.assertNotRegex(json.dumps(response, ensure_ascii=False), r"[\u0400-\u052f]")
         self.assertIn("NS-1048", response["answer"])
 
     def test_policy_can_be_answered_without_store_access(self):
         response = self.ask("Какая у магазина политика возврата товара?")
-        self.assertIn("30-го", response["answer"])
+        self.assertIn("30th calendar day", response["answer"])
         self.assertEqual("/policies/return-policy.md", response["citations"][0]["url"])
         self.assertEqual([], self.orders.lookups)
         self.assertEqual(0, self.orders.list_calls)
