@@ -18,7 +18,7 @@
     "prompt": "Can I still return order NS-1047?",
     "steps": ["plan:ok", "get_order:ok", "search_policies:ok", "check_return_eligibility:ok"],
     "sources": ["/#order-NS-1047", "/policies/return-policy.md"],
-    "answerContains": ["runs through {returnUntil}"]
+    "answerContains": ["{returnWindow}"]
   },
   {
     "id": "expired-return",

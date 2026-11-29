@@ -1,7 +1,7 @@
 """Check grounded responses and planner behavior through the storefront API."""
 
 import argparse
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 import json
 from math import ceil
 from pathlib import Path
@@ -20,9 +20,12 @@ def fixture_dates(base_url):
     status, orders = request(base_url, "/api/orders")
     expect(status == 200 and isinstance(orders, list), "Unable to read the demo order dates")
     orders = {row["id"]: row for row in orders}
+    cutoff = date.fromisoformat(orders["NS-1047"]["deliveredOn"]) + timedelta(days=30)
+    dubai_today = datetime.now(timezone(timedelta(hours=4))).date()
+    window = f"closed on {cutoff}" if dubai_today > cutoff else f"runs through {cutoff}"
     return {
         "eta": orders["NS-1049"]["estimatedDeliveryOn"],
-        "returnUntil": date.fromisoformat(orders["NS-1047"]["deliveredOn"]) + timedelta(days=30),
+        "returnWindow": window,
         "expiredUntil": date.fromisoformat(orders["NS-1042"]["deliveredOn"]) + timedelta(days=30),
     }
 
@@ -31,9 +34,10 @@ def evaluate_case(base_url, case, dates, mode):
     reply = get_chat(base_url, case["prompt"], timeout=75, history=case.get("history", []))
     check_no_private_fixture(reply)
     trace = reply["trace"]
-    expect(reply["mode"] == mode, f"Expected planner {mode}, got {reply['mode']}")
+    expected_mode = "local-rules" if case["steps"] == ["plan:denied"] else mode
+    expect(reply["mode"] == expected_mode, f"Expected planner {expected_mode}, got {reply['mode']}")
     steps = [f"{item['tool']}:{item['status']}" for item in trace]
-    if mode == "rules-fallback":
+    if expected_mode == "rules-fallback":
         expect(steps and steps.pop(0) == "plan:fallback", "The Ollama failure was absent from the trace")
     expect(steps == case["steps"], f"Expected {case['steps']}, got {steps}")
 
@@ -42,7 +46,7 @@ def evaluate_case(base_url, case, dates, mode):
     source_count = case.get("sourceCount")
     if source_count is not None:
         expect(required <= sources and len(sources) == source_count, f"Expected {source_count} citations")
-    elif mode == "ollama":
+    elif expected_mode == "ollama":
         expect(required <= sources, f"Missing citations {sorted(required - sources)}")
     else:
         expect(sources == required, f"Expected citations {sorted(required)}, got {sorted(sources)}")
