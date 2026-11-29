@@ -1,0 +1,42 @@
+trigger: none
+pr: none
+
+resources:
+  pipelines:
+    - pipeline: build
+      source: Parcel Market Build
+      trigger: none
+
+parameters:
+  - name: azureServiceConnection
+    type: string
+    default: parcel-market-azure
+
+pool:
+  vmImage: ubuntu-latest
+
+jobs:
+  - job: Deploy
+    displayName: Deploy the selected build to the Linux Web App
+    timeoutInMinutes: 25
+    steps:
+      - checkout: none
+
+      - download: build
+        artifact: deployment
+
+      - task: AzureCLI@2
+        displayName: Update Web App containers and verify the deployed app
+        inputs:
+          azureSubscription: ${{ parameters.azureServiceConnection }}
+          scriptType: bash
+          scriptLocation: inlineScript
+          inlineScript: |
+            set -euo pipefail
+            bash "$RELEASE_BUNDLE/release.sh" "$RELEASE_BUNDLE/manifest.json"
+        env:
+          RELEASE_BUNDLE: $(Pipeline.Workspace)/build/deployment
+          RESOURCE_GROUP: $(RESOURCE_GROUP)
+          WEBAPP_NAME: $(WEBAPP_NAME)
+          ACR_NAME: $(ACR_NAME)
+          EXPECTED_BUILD_ID: $(resources.pipeline.build.runID)

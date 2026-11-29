@@ -1,0 +1,57 @@
+trigger:
+  branches:
+    include:
+      - main
+      - feat/interview-demo
+
+pr: none
+
+parameters:
+  - name: azureServiceConnection
+    type: string
+    default: parcel-market-azure
+
+pool:
+  vmImage: ubuntu-latest
+
+jobs:
+  - job: Build
+    displayName: Verify, build and publish containers
+    timeoutInMinutes: 40
+    steps:
+      - checkout: self
+        persistCredentials: false
+
+      - bash: python3 -m unittest discover -s assistant/tests
+        displayName: Test the assistant
+
+      - bash: |
+          set -euo pipefail
+          docker compose up --build --wait --wait-timeout 120
+          python3 scripts/smoke.py --check-compose
+          python3 scripts/evaluate.py
+        displayName: Verify the storefront, RAG and data isolation
+
+      - bash: docker compose down --volumes
+        displayName: Clean up the test stack
+        condition: always()
+
+      - task: AzureCLI@2
+        displayName: Push the .NET, Python and Ollama images to ACR
+        inputs:
+          azureSubscription: ${{ parameters.azureServiceConnection }}
+          scriptType: bash
+          scriptLocation: scriptPath
+          scriptPath: deploy/azure/publish.sh
+        env:
+          ACR_NAME: $(ACR_NAME)
+          RELEASE_BUILD_ID: $(Build.BuildId)
+          RELEASE_COMMIT: $(Build.SourceVersion)
+          ARTIFACT_DIR: $(Build.ArtifactStagingDirectory)/deployment
+
+      - task: PublishBuildArtifacts@1
+        displayName: Publish the release manifest and deployment script
+        inputs:
+          PathtoPublish: $(Build.ArtifactStagingDirectory)/deployment
+          ArtifactName: deployment
+          publishLocation: Container

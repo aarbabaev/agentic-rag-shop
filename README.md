@@ -2,7 +2,7 @@
 
 Parcel Market is a local demo of **Agentic RAG in an existing commerce application**. The storefront opens as a fictional customer with 12 orders. The support assistant can retrieve those orders, search policy documents, or combine both to explain whether a purchase is eligible for return.
 
-[Project dashboard](DASHBOARD.md) · [Integration and security](docs/integration.md) · [Knowledge base](policies/)
+[Project dashboard](DASHBOARD.md) · [Integration and security](docs/integration.md) · [Knowledge base](policies/) · [Azure DevOps deployment](docs/azure-devops.md)
 
 ## Run locally
 
