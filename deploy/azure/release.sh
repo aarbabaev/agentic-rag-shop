@@ -14,7 +14,7 @@ manifest=${1:?Pass the path to the deployment manifest}
 
 build_id=$(jq -er '.buildId | select(type == "string" and test("^[0-9]+$"))' "$manifest")
 [[ "$build_id" == "$EXPECTED_BUILD_ID" ]] || fail "The manifest does not belong to the selected build."
-model=$(jq -er '.model | select(. == "qwen2.5:3b")' "$manifest")
+model=$(jq -er '.model | select(. == "qwen2.5:0.5b" or . == "qwen2.5:3b")' "$manifest")
 registry=$(az acr show --name "$ACR_NAME" --query loginServer --output tsv)
 [[ -n "$registry" ]] || fail "Could not find the configured container registry."
 
@@ -50,7 +50,9 @@ az webapp config appsettings set "${app[@]}" --settings \
     "Assistant__BaseUrl=http://127.0.0.1:8000" \
     "STORE_URL=http://127.0.0.1:8080" \
     "OLLAMA_URL=http://127.0.0.1:11434" \
-    "OLLAMA_MODEL=$model" --output none
+    "OLLAMA_MODEL=$model" \
+    "OLLAMA_TIMEOUT_SECONDS=15" \
+    "OLLAMA_KEEP_ALIVE=30m" --output none
 
 set_container() {
     local name=$1 image=$2 port=$3 main=$4 action=create

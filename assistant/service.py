@@ -83,7 +83,10 @@ def main():
     store = OrderSource(os.getenv("STORE_URL", "http://store:8080"))
     ollama_model = os.getenv("OLLAMA_MODEL")
     ollama_url = os.getenv("OLLAMA_URL")
-    planner = OllamaPlanner(ollama_url, ollama_model) if ollama_url and ollama_model else None
+    planner = None
+    if ollama_url and ollama_model:
+        timeout = int(os.getenv("OLLAMA_TIMEOUT_SECONDS", "45"))
+        planner = OllamaPlanner(ollama_url, ollama_model, timeout=timeout)
     with ThreadingHTTPServer((os.getenv("HOST", "0.0.0.0"), int(os.getenv("PORT", "8000"))), ChatHandler) as server:
         server.agent = Agent(store, policies, planner)
         server.serve_forever()

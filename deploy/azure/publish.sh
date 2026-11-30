@@ -11,7 +11,13 @@ set -euo pipefail
 registry=$(az acr show --name "$ACR_NAME" --query loginServer --output tsv)
 test -n "$registry"
 
-ollama_tag="dockerfile-$(git rev-parse HEAD:deploy/azure/ollama.Dockerfile)"
+ollama_dockerfile=deploy/azure/ollama.Dockerfile
+model=$(sed -n 's/^ARG OLLAMA_MODEL=//p' "$ollama_dockerfile")
+if [[ ! "$model" =~ ^qwen2[.]5:(0[.]5b|3b)$ ]]; then
+    echo 'The Ollama Dockerfile must define a supported OLLAMA_MODEL.' >&2
+    exit 1
+fi
+ollama_tag="dockerfile-$(git rev-parse "HEAD:$ollama_dockerfile")"
 ollama_image="parcel-market/ollama:$ollama_tag"
 if ! ollama_digest=$(az acr repository show --name "$ACR_NAME" --image "$ollama_image" --query digest --output tsv) ||
     [[ ! "$ollama_digest" =~ ^sha256:[a-f0-9]{64}$ ]]; then
@@ -42,8 +48,8 @@ store=$(publish_image store)
 assistant=$(publish_image assistant)
 
 mkdir -p "$ARTIFACT_DIR"
-jq -n --arg buildId "$RELEASE_BUILD_ID" --arg commit "$RELEASE_COMMIT" \
+jq -n --arg buildId "$RELEASE_BUILD_ID" --arg commit "$RELEASE_COMMIT" --arg model "$model" \
     --arg store "$store" --arg assistant "$assistant" --arg ollama "$ollama" \
-    '{buildId:$buildId, commit:$commit, model:"qwen2.5:3b", images:{store:$store, assistant:$assistant, ollama:$ollama}}' \
+    '{buildId:$buildId, commit:$commit, model:$model, images:{store:$store, assistant:$assistant, ollama:$ollama}}' \
     > "$ARTIFACT_DIR/manifest.json"
 cp deploy/azure/release.sh "$ARTIFACT_DIR/release.sh"

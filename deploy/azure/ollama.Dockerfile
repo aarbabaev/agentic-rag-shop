@@ -1,5 +1,6 @@
 FROM ollama/ollama:0.13.5
 
+ARG OLLAMA_MODEL=qwen2.5:0.5b
 ENV OLLAMA_MODELS=/opt/ollama-models
 
 RUN set -eu; \
@@ -13,4 +14,4 @@ RUN set -eu; \
       sleep 1; \
     done; \
     if [ "$ready" -ne 1 ]; then echo 'Ollama did not start' >&2; exit 1; fi; \
-    ollama pull qwen2.5:3b
+    ollama pull "$OLLAMA_MODEL"

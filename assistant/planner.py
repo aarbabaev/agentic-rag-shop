@@ -100,9 +100,12 @@ PLAN_SCHEMA = {
 
 
 class OllamaPlanner:
-    def __init__(self, base_url, model):
+    def __init__(self, base_url, model, timeout=45):
+        if timeout <= 0:
+            raise ValueError("Ollama timeout must be positive.")
         self.url = f"{base_url.rstrip('/')}/api/chat"
         self.model = model
+        self.timeout = timeout
 
     def plan(self, message, history, baseline):
         planning_context = {
@@ -126,7 +129,7 @@ class OllamaPlanner:
                 {"role": "user", "content": json.dumps(planning_context, ensure_ascii=False)},
             ],
         }).encode(), headers={"Content-Type": "application/json"})
-        outer = read_json(self.url, timeout=45, request=request)
+        outer = read_json(self.url, timeout=self.timeout, request=request)
         selection = json.loads(outer["message"]["content"])
         if not isinstance(selection, dict) or selection.keys() != {"orderAction", "policyTopics"}:
             raise ValueError("The planner returned fields outside the schema")

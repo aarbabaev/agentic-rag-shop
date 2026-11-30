@@ -191,6 +191,17 @@ class AgentTests(unittest.TestCase):
         self.assertEqual("fallback", response["trace"][0]["status"])
         self.assertEqual(0, self.orders.list_calls)
 
+    def test_model_timeout_keeps_the_grounded_answer(self):
+        self.agent.planner = OllamaPlanner("http://ollama:11434", "demo", timeout=15)
+        with patch("planner.read_json", side_effect=TimeoutError) as read:
+            response = self.ask("When will order NS-1049 arrive and can I return it?")
+        self.assertEqual(15, read.call_args.kwargs["timeout"])
+        self.assertEqual("rules-fallback", response["mode"])
+        self.assertEqual(
+            {"/#order-NS-1049", "/policies/return-policy.md"},
+            {citation["url"] for citation in response["citations"]},
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
