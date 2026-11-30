@@ -2,6 +2,7 @@
 
 from datetime import datetime, date, timedelta, timezone
 import re
+from time import perf_counter
 
 from planner import PRIVACY, rule_plan
 
@@ -27,14 +28,21 @@ class Agent:
             result["suggestions"] = suggestions()
             return result
 
+        plan_started = perf_counter()
         plan = rule_plan(message, history)
+        rules_duration = elapsed_ms(plan_started)
         if self.planner:
+            model_started = perf_counter()
             try:
                 plan = self.planner.plan(message, history, plan)
                 result["mode"] = "ollama"
             except FALLBACK_ERRORS:
-                trace.append(event("plan", "fallback", "Local model unavailable or invalid. Used the built-in planner."))
-        trace.append(event("plan", "ok", f"Order action is {plan.order_action}. Policy topics are {', '.join(plan.topics) or 'none'}."))
+                result["mode"] = "rules-fallback"
+                trace.append(event("plan", "fallback", "Local model unavailable or invalid. Used the built-in planner.", model_started))
+        details = f"Order action: {plan.order_action}. Policy topics: {', '.join(plan.topics) or 'none'}."
+        plan_step = event("plan", "ok", details)
+        plan_step["durationMs"] = elapsed_ms(plan_started) if result["mode"] == "ollama" else rules_duration
+        trace.append(plan_step)
 
         paragraphs = []
         orders = self._retrieve_orders(plan, trace, paragraphs)
@@ -52,8 +60,9 @@ class Agent:
             if plan.eligibility and orders:
                 # The first retrieval can narrow the second. Product status and category are trusted store fields.
                 query = f"{message} {policy_query_for(orders)}"
+            started = perf_counter()
             passages = self.policies.search(query, plan.topics)
-            trace.append(event("search_policies", "ok" if passages else "not_found", f"Retrieved {len(passages)} policy sections."))
+            trace.append(event("search_policies", "ok" if passages else "not_found", f"Retrieved {len(passages)} policy sections.", started))
             for passage in passages:
                 citations.append(passage.citation)
                 paragraphs.append(clean_excerpt(passage.text))
@@ -61,9 +70,10 @@ class Agent:
             if passages and plan.eligibility and orders and any(p.document == "return-policy" for p in passages):
                 rules = self.policies.return_rules
                 if rules:
+                    started = perf_counter()
                     for order in orders:
                         paragraphs.append(return_decision(order, rules, self.today()))
-                    trace.append(event("check_return_eligibility", "ok", "Applied the store rules using delivery date and category."))
+                    trace.append(event("check_return_eligibility", "ok", "Applied the store rules using delivery date and category.", started))
                 else:
                     trace.append(event("check_return_eligibility", "unavailable", "The published return rules could not be loaded."))
 
@@ -74,6 +84,10 @@ class Agent:
                 paragraphs.append("I can check an order, show purchase history, or explain store policies.")
         result["answer"] = "\n\n".join(paragraphs)
         result["suggestions"] = suggestions(orders, plan.topics)
+        if any(step["tool"] == "get_order" and step["status"] == "not_found" for step in trace):
+            # The public response for a foreign order must match a missing order, including its trace.
+            for step in trace:
+                step.pop("durationMs", None)
         return result
 
     def _retrieve_orders(self, plan, trace, paragraphs):
@@ -84,6 +98,7 @@ class Agent:
             missing = False
             unavailable = False
             for order_id in plan.order_ids:
+                started = perf_counter()
                 try:
                     order = self.orders.get_order(order_id)
                     if order is None:
@@ -91,10 +106,10 @@ class Agent:
                         trace.append(event("get_order", "not_found", "No matching order in the active account."))
                     else:
                         orders.append(order)
-                        trace.append(event("get_order", "ok", "Found a matching order in the active account."))
+                        trace.append(event("get_order", "ok", "Found a matching order in the active account.", started))
                 except FALLBACK_ERRORS:
                     unavailable = True
-                    trace.append(event("get_order", "unavailable", "The order service could not be reached."))
+                    trace.append(event("get_order", "unavailable", "The order service could not be reached.", started))
             if missing:
                 paragraphs.append("I couldn't find that order in your account.")
             if unavailable:
@@ -105,6 +120,7 @@ class Agent:
             paragraphs.append("Please provide an order number, for example NS-1049.")
             return []
 
+        started = perf_counter()
         try:
             orders = self.orders.list_orders()
             if plan.order_action in {"in_transit", "payment_failed"}:
@@ -113,17 +129,24 @@ class Agent:
                 orders = orders[:1]
             orders = orders[:12]
         except FALLBACK_ERRORS:
-            trace.append(event("list_orders", "unavailable", "The order service could not be reached."))
+            trace.append(event("list_orders", "unavailable", "The order service could not be reached.", started))
             paragraphs.append(unavailable_message())
             return []
-        trace.append(event("list_orders", "ok", f"Retrieved {len(orders)} matching orders for the active account."))
+        trace.append(event("list_orders", "ok", f"Retrieved {len(orders)} matching orders for the active account.", started))
         if not orders:
             paragraphs.append("There are no matching purchases in your account.")
         return orders
 
 
-def event(tool, status, detail):
-    return {"tool": tool, "status": status, "detail": detail}
+def elapsed_ms(started):
+    return round((perf_counter() - started) * 1_000, 1)
+
+
+def event(tool, status, detail, started=None):
+    step = {"tool": tool, "status": status, "detail": detail}
+    if started is not None:
+        step["durationMs"] = elapsed_ms(started)
+    return step
 
 
 def unavailable_message():

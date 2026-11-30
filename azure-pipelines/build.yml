@@ -1,0 +1,86 @@
+trigger:
+  branches:
+    include:
+      - main
+      - feat/interview-demo
+  paths:
+    include:
+      - store/**
+      - assistant/**
+      - db/**
+      - policies/**
+      - scripts/**
+      - deploy/azure/**
+      - compose.yaml
+      - compose.ai.yaml
+      - .dockerignore
+      - azure-pipelines/build.yml
+
+pr: none
+
+parameters:
+  - name: publishImages
+    displayName: Publish images to Azure Container Registry
+    type: boolean
+    default: true
+  - name: azureServiceConnection
+    type: string
+    default: parcel-market-azure
+
+pool:
+  vmImage: ubuntu-latest
+
+jobs:
+  - job: Build
+    displayName: Build and verify containers
+    timeoutInMinutes: 40
+    variables:
+      COMPOSE_PROJECT_NAME: parcel-market-build
+    steps:
+      - checkout: self
+        persistCredentials: false
+
+      - bash: python3 -m unittest discover -s assistant/tests
+        displayName: Test the assistant
+
+      - bash: |
+          set -euo pipefail
+          docker compose build --build-arg "PARCEL_MARKET_BUILD_ID=$RELEASE_BUILD_ID" store
+          docker compose build assistant
+          docker build --platform linux/amd64 --file deploy/azure/ollama.Dockerfile \
+            --tag "${COMPOSE_PROJECT_NAME}-ollama" .
+        displayName: Build the .NET, Python and Ollama images
+        env:
+          RELEASE_BUILD_ID: $(Build.BuildId)
+
+      - bash: |
+          set -euo pipefail
+          docker compose up --no-build --wait --wait-timeout 120
+          python3 scripts/smoke.py --check-compose
+          python3 scripts/evaluate.py
+        displayName: Verify the storefront, RAG and data isolation
+
+      - bash: docker compose down --volumes
+        displayName: Clean up the test stack
+        condition: always()
+
+      - ${{ if eq(parameters.publishImages, true) }}:
+          - task: AzureCLI@2
+            displayName: Push the built images to ACR
+            inputs:
+              azureSubscription: ${{ parameters.azureServiceConnection }}
+              scriptType: bash
+              scriptLocation: scriptPath
+              scriptPath: deploy/azure/publish.sh
+            env:
+              ACR_NAME: $(ACR_NAME)
+              RELEASE_BUILD_ID: $(Build.BuildId)
+              RELEASE_COMMIT: $(Build.SourceVersion)
+              ARTIFACT_DIR: $(Build.ArtifactStagingDirectory)/deployment
+
+          - task: PublishBuildArtifacts@1
+            displayName: Publish the release manifest and deployment script
+            inputs:
+              PathtoPublish: $(Build.ArtifactStagingDirectory)/deployment
+              ArtifactName: deployment
+              publishLocation: Container

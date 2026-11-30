@@ -21,7 +21,13 @@ app.Services.GetRequiredService<OrderStore>().Initialize();
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
-app.MapGet("/healthz", () => Results.Ok(new { status = "ok" }));
+var buildId = Environment.GetEnvironmentVariable("PARCEL_MARKET_BUILD_ID");
+app.MapGet("/healthz", (HttpContext context) =>
+{
+    if (!string.IsNullOrEmpty(buildId))
+        context.Response.Headers["X-Parcel-Market-Build"] = buildId;
+    return Results.Ok(new { status = "ok" });
+});
 
 var account = app.MapGroup("/api").AddEndpointFilter(async (invocation, next) =>
 {

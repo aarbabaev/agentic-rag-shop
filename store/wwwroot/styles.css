@@ -102,6 +102,11 @@ h1 { font-family: "Georgia", serif; font-size: clamp(42px, 5vw, 59px); letter-sp
 .assistant-title h2 { font-size: 19px; font-weight: 760; letter-spacing: -.03em; line-height: 1.2; }
 .assistant-title p { margin-top: 3px; color: var(--muted); font-size: 12px; }
 .assistant-tag { margin-left: auto; border: 1px solid #bcd3bf; border-radius: 5px; padding: 3px 6px; color: #355645; font-size: 10px; line-height: 1.25; font-weight: 750; letter-spacing: .05em; }
+.demo-scenarios { border-bottom: 1px solid #eef2ee; padding: 9px 20px; background: #fcfdfa; color: #416050; font-size: 11px; font-weight: 700; }
+.demo-buttons { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+.demo-buttons button { border: 1px solid #d6e4d8; border-radius: 6px; padding: 4px 7px; background: var(--white); color: #375847; font: inherit; }
+.demo-buttons button:hover:not(:disabled) { background: #edf4ec; }
+.demo-buttons button:disabled { opacity: .6; cursor: default; }
 .chat { min-height: 267px; max-height: min(54vh, 550px); min-width: 0; overflow-y: auto; overscroll-behavior: contain; padding: 20px; scrollbar-color: #b4cab9 transparent; scrollbar-width: thin; }
 .chat-greeting { max-width: 310px; padding: 12px 14px; border-radius: 4px 14px 14px 14px; background: #f2f5f0; font-size: 14px; line-height: 1.5; color: #405247; }
 .chat-greeting .greeting-title { margin-bottom: 2px; color: var(--ink); font-size: 15px; font-weight: 750; }
@@ -119,8 +124,10 @@ h1 { font-family: "Georgia", serif; font-size: clamp(42px, 5vw, 59px); letter-sp
 .trace summary { display: list-item; width: fit-content; cursor: pointer; }
 .trace summary .icon { vertical-align: -3px; margin-right: 3px; }
 .trace ol { display: grid; gap: 5px; margin: 5px 0 0; padding-left: 19px; }
-.trace code { font-family: ui-monospace, monospace; }
-.trace li span { display: block; margin-top: 1px; }
+.trace-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 7px; }
+.trace-status { color: #466755; }
+.trace-time { margin-left: auto; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.trace-detail { margin-top: 2px; color: var(--muted); }
 .prompts { display: flex; flex-wrap: wrap; gap: 7px; max-width: 365px; margin-top: 13px; }
 .prompts:empty { display: none; }
 .prompts button { display: inline-flex; align-items: center; gap: 5px; padding: 6px 9px; border: 1px solid #d6e4d8; border-radius: 7px; background: var(--white); color: #375847; text-align: left; font-size: 12px; font-weight: 650; line-height: 1.25; }
@@ -170,6 +177,7 @@ h1 { font-family: "Georgia", serif; font-size: clamp(42px, 5vw, 59px); letter-sp
   .profile-name { display: none; }
   .avatar { width: 25px; height: 25px; font-size: 9px; }
   .assistant-header { padding: 14px; }
+  .demo-scenarios { padding-inline: 13px; }
   .chat { padding: 13px; }
   .composer { padding: 10px 12px 6px; }
   .order-main { grid-template-columns: 58px minmax(0, 1fr); }
