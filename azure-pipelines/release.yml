@@ -4,7 +4,7 @@ pr: none
 resources:
   pipelines:
     - pipeline: build
-      source: Parcel Market Build
+      source: App Build
       trigger: none
 
 parameters:
