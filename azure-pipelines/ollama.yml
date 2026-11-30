@@ -1,0 +1,50 @@
+trigger:
+  batch: true
+  branches:
+    include:
+      - main
+  paths:
+    include:
+      - azure-pipelines/ollama.yml
+      - deploy/azure/ollama.Dockerfile
+
+pr: none
+
+parameters:
+  - name: azureServiceConnection
+    type: string
+    default: parcel-market-azure
+
+pool:
+  vmImage: ubuntu-latest
+
+jobs:
+  - job: BuildOllama
+    displayName: Build and publish the Ollama model image
+    timeoutInMinutes: 50
+    steps:
+      - checkout: self
+        persistCredentials: false
+
+      - task: AzureCLI@2
+        displayName: Build Ollama and push directly to ACR
+        inputs:
+          azureSubscription: ${{ parameters.azureServiceConnection }}
+          scriptType: bash
+          scriptLocation: inlineScript
+          inlineScript: |
+            set -euo pipefail
+            : "${ACR_NAME:?Set ACR_NAME to the name of the Azure Container Registry}"
+            df -h
+            registry=$(az acr show --name "$ACR_NAME" --query loginServer --output tsv)
+            test -n "$registry"
+            az acr login --name "$ACR_NAME" --output none
+
+            dockerfile=deploy/azure/ollama.Dockerfile
+            tag="dockerfile-$(git rev-parse "HEAD:$dockerfile")"
+            docker buildx create --name parcel-market-ollama --driver docker-container
+            docker buildx build --builder parcel-market-ollama --platform linux/amd64 \
+              --file "$dockerfile" --tag "$registry/parcel-market/ollama:$tag" \
+              --progress plain --push deploy/azure
+        env:
+          ACR_NAME: $(ACR_NAME)

@@ -9,7 +9,7 @@ The initial release merged in [PR #1](https://github.com/aarbabaev/agentic-rag-s
 | **To do** | Add OpenTelemetry for planning and retrieval | RAG | Track answer latency, tool outcomes and fallback rates. |
 | **To do** | Run a live local-model acceptance check | Verification | Record model name, successful plan and resulting grounded answer. |
 | **In progress** | Validate the first Docker release | Verification | Container build, two runs against persistent SQLite and acceptance tests. |
-| **PR pending** | — | — | Work awaiting merge appears here. |
+| **PR pending** | Build and publish Ollama separately in Azure | Integration | Publish the model image once, reuse its digest in an app build, and verify the live RAG demo after release. |
 | **PR merged** | Add the SQLite order history and customer scoping | Store | Twelve demo orders, failed payment, upcoming delivery, and isolated secondary fixtures. |
 | **PR merged** | Add Agentic RAG with order and policy tools | RAG | English and Russian questions, citations, tool activity and bounded model planning. |
 | **PR merged** | Write and cite the store policy corpus | Policy | Return and refund rules, shipping and payments with official reference links. |
