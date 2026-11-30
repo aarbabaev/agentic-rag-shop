@@ -38,13 +38,20 @@ jobs:
             df -h
             registry=$(az acr show --name "$ACR_NAME" --query loginServer --output tsv)
             test -n "$registry"
-            az acr login --name "$ACR_NAME" --output none
 
             dockerfile=deploy/azure/ollama.Dockerfile
             tag="dockerfile-$(git rev-parse "HEAD:$dockerfile")"
+            image="parcel-market/ollama:$tag"
+            if digest=$(az acr repository show --name "$ACR_NAME" --image "$image" --query digest --output tsv 2>/dev/null) &&
+                [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]; then
+                printf 'Ollama image already published at %s/parcel-market/ollama@%s\n' "$registry" "$digest"
+                exit 0
+            fi
+
+            az acr login --name "$ACR_NAME" --output none
             docker buildx create --name parcel-market-ollama --driver docker-container
             docker buildx build --builder parcel-market-ollama --platform linux/amd64 \
-              --file "$dockerfile" --tag "$registry/parcel-market/ollama:$tag" \
+              --file "$dockerfile" --tag "$registry/$image" \
               --progress plain --push deploy/azure
         env:
           ACR_NAME: $(ACR_NAME)
