@@ -10,6 +10,17 @@ set -euo pipefail
 
 registry=$(az acr show --name "$ACR_NAME" --query loginServer --output tsv)
 test -n "$registry"
+
+ollama_tag="dockerfile-$(git rev-parse HEAD:deploy/azure/ollama.Dockerfile)"
+ollama_image="parcel-market/ollama:$ollama_tag"
+if ! ollama_digest=$(az acr repository show --name "$ACR_NAME" --image "$ollama_image" --query digest --output tsv) ||
+    [[ ! "$ollama_digest" =~ ^sha256:[a-f0-9]{64}$ ]]; then
+    printf 'Could not resolve %s/%s.\n' "$registry" "$ollama_image" >&2
+    echo "Check ACR access and run Parcel Market Ollama for this Dockerfile before publishing the app." >&2
+    exit 1
+fi
+ollama="$registry/parcel-market/ollama@$ollama_digest"
+
 az acr login --name "$ACR_NAME" --output none
 
 publish_image() {
@@ -29,7 +40,6 @@ publish_image() {
 
 store=$(publish_image store)
 assistant=$(publish_image assistant)
-ollama=$(publish_image ollama)
 
 mkdir -p "$ARTIFACT_DIR"
 jq -n --arg buildId "$RELEASE_BUILD_ID" --arg commit "$RELEASE_COMMIT" \
