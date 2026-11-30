@@ -33,7 +33,7 @@ pool:
 jobs:
   - job: Build
     displayName: Build and verify containers
-    timeoutInMinutes: 40
+    timeoutInMinutes: 300
     variables:
       COMPOSE_PROJECT_NAME: parcel-market-build
     steps:
